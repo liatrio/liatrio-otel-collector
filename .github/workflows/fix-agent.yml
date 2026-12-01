@@ -178,7 +178,7 @@ jobs:
       - name: Run /fix
         id: fix
         continue-on-error: true
-        uses: anthropics/claude-code-action/base-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
+        uses: anthropics/claude-code-action/base-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
         env:
           CLAUDE_WORKING_DIR: ${{ github.workspace }}/pr
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: '1'
