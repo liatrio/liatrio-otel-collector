@@ -14,7 +14,7 @@ import (
 
 	"github.com/Khan/genqlient/graphql"
 	"github.com/cenkalti/backoff/v5"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/liatrio/liatrio-otel-collector/receiver/githubreceiver/internal/metadata"
 	"go.uber.org/zap"
 )
@@ -171,7 +171,12 @@ func genDefaultSearchQuery(ownertype string, ghorg string) string {
 // https://docs.github.com/en/enterprise-server@3.8/graphql/guides/forming-calls-with-graphql#the-graphql-endpoint
 // https://docs.github.com/en/enterprise-server@3.8/rest/guides/getting-started-with-the-rest-api#making-a-request
 func (ghs *githubScraper) createClients() (gClient graphql.Client, rClient *github.Client, err error) {
-	rClient, err = github.NewClient(github.WithHTTPClient(ghs.client))
+	opts, err := ghs.githubClientOptions()
+	if err != nil {
+		ghs.logger.Sugar().Errorf("error creating rest client: %v", err)
+		return nil, nil, err
+	}
+	rClient, err = github.NewClient(opts...)
 	if err != nil {
 		ghs.logger.Sugar().Errorf("error creating rest client: %v", err)
 		return nil, nil, err
@@ -191,7 +196,8 @@ func (ghs *githubScraper) createClients() (gClient graphql.Client, rClient *gith
 
 		// The rest client needs the endpoint to be the root of the server
 		ru := ghs.cfg.Endpoint
-		rClient, err = github.NewClient(github.WithHTTPClient(ghs.client), github.WithEnterpriseURLs(ru, ru))
+		enterpriseOpts := append(opts, github.WithEnterpriseURLs(ru, ru))
+		rClient, err = github.NewClient(enterpriseOpts...)
 		if err != nil {
 			ghs.logger.Sugar().Errorf("error creating enterprise client: %v", err)
 			return nil, nil, err
@@ -199,6 +205,23 @@ func (ghs *githubScraper) createClients() (gClient graphql.Client, rClient *gith
 	}
 
 	return gClient, rClient, nil
+}
+
+// githubClientOptions maps the collector HTTP client onto go-github v94 options.
+// v94 removed WithHTTPClient; WithTransport and WithTimeout are the replacements.
+func (ghs *githubScraper) githubClientOptions() ([]github.ClientOptionsFunc, error) {
+	if ghs.client == nil {
+		return nil, errors.New("http client must not be nil")
+	}
+
+	opts := make([]github.ClientOptionsFunc, 0, 2)
+	if ghs.client.Transport != nil {
+		opts = append(opts, github.WithTransport(ghs.client.Transport))
+	}
+	if ghs.client.Timeout > 0 {
+		opts = append(opts, github.WithTimeout(ghs.client.Timeout))
+	}
+	return opts, nil
 }
 
 // Get the contributor count for a repository via the REST API
