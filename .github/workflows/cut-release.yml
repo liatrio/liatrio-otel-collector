@@ -49,7 +49,7 @@ jobs:
 
       - name: Get next version
         id: get_next_version
-        uses: thenativeweb/get-next-version@d5e0026f4595af03fe9d57acb3e589c9d42b081b # 2.8.3
+        uses: thenativeweb/get-next-version@b49b6e885a936e81dd796d33dd09fda9b4522722 # 2.8.5
         with:
           prefix: v
 
