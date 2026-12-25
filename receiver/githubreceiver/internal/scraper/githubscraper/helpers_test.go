@@ -13,7 +13,7 @@ import (
 	"github.com/liatrio/liatrio-otel-collector/receiver/githubreceiver/internal/metadata"
 
 	"github.com/Khan/genqlient/graphql"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 	"github.com/stretchr/testify/assert"
 	"go.opentelemetry.io/collector/receiver/receivertest"
 )
@@ -1733,8 +1733,7 @@ func TestCreateClients(t *testing.T) {
 
 	t.Run("errors when the http client is not initialized", func(t *testing.T) {
 		ghs := newGitHubScraper(settings, factory.CreateDefaultConfig().(*Config))
-		// ghs.client is left nil, so github.WithHTTPClient(nil) makes
-		// github.NewClient return an error.
+		// ghs.client is left nil, so createClients returns an error.
 		_, _, err := ghs.createClients()
 		assert.Error(t, err)
 	})
